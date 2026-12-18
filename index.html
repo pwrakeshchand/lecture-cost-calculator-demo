@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lecture Cost Calculator</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="billing.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">PUBLIC DEMO / SAMPLE PRICING</p>
+      <h1>Lecture cost calculator</h1>
+      <p>Add the people in your class, then pick what each group sends and receives.</p>
+      <p class="hint">Rates and screen and camera presets are illustrative, not a vendor quote or production configuration.</p>
+    </header>
+    <section class="setup panel" aria-label="Lecture settings">
+      <div class="duration">
+        <label for="class-type">Class type</label>
+        <select id="class-type">
+          <option value="fullscreen">Full Screen</option>
+          <option value="pip">PiP</option>
+          <option value="gallery">Gallery</option>
+        </select>
+        <label for="minutes">Session duration</label>
+        <div><input id="minutes" type="number" min="0" max="1440" step="any" value="60"> minutes</div>
+        <input id="duration-slider" aria-label="Adjust session duration" type="range" min="1" max="240" value="60">
+      </div>
+      <div class="total" aria-live="polite" aria-atomic="true">
+        <span>Cost for one lecture</span>
+        <strong id="total">$0.00</strong>
+        <small id="total-detail">Live usage only</small>
+      </div>
+    </section>
+    <div class="toolbar">
+      <button type="button" id="add-user" class="primary">+ Add a user group</button>
+      <button type="button" id="reset">Start over</button>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <section class="panel tier-summary" aria-labelledby="tier-heading">
+      <div class="tier-heading">
+        <h2 id="tier-heading">Minutes and cost per lecture</h2>
+        <label>Identical lectures <input id="lecture-count" type="number" min="1" step="1" value="1"></label>
+      </div>
+      <div id="tier-results">
+        <div class="table-scroll">
+          <table aria-labelledby="tier-heading">
+            <thead>
+              <tr><th scope="col">Tier</th><th scope="col">Minutes</th><th scope="col">Rate / 1,000</th><th scope="col">Cost</th></tr>
+            </thead>
+            <tbody id="tier-rows"></tbody>
+          </table>
+        </div>
+        <div class="projection" aria-live="polite" aria-atomic="true">
+          <span>Cost for <span id="projection-count">1 lecture</span></span>
+          <strong id="projected-cost">$0.00</strong>
+        </div>
+        <p class="hint">Live tiers show participant-minutes. Recording, if included, uses session minutes.</p>
+      </div>
+    </section>
+    <p class="hint group-hint">Enter minutes for each video stream, or leave blank for the full lecture. Camera durations overlap as much as possible, and screen shares run one after another. If two camera cards in a group overlap, the smaller set of publishers is assumed to be part of the larger set. Use separate groups for different students.</p>
+    <div id="groups" class="cards"></div>
+    <details class="panel settings">
+      <summary>Rates &amp; recording</summary>
+      <p class="hint">Sample rates in USD per 1,000 minutes. Edit them to compare estimates. Inputs stay in this tab and are not saved.</p>
+      <div id="rates" class="rate-fields">
+        <label>HD recording <input id="recording-rate" type="number" min="0" step="any"></label>
+      </div>
+      <label class="check"><input id="record" type="checkbox"> <span>Include one HD recording (<span id="recording-resolution"></span>) for the full session</span></label>
+    </details>
+    <p class="footer">Assumes each user stays for the full session. The model uses pixels received; self-published video and mic state do not add a separate charge. Excludes taxes, credits, and other fees.</p>
+  </main>
+
+  <template id="group-template">
+    <section class="card panel">
+      <div class="card-top">
+        <h2></h2>
+        <button type="button" class="remove-user" data-action="remove-user">Remove</button>
+      </div>
+      <div class="user-fields">
+        <label>Group name <input data-field="name" maxlength="60"></label>
+        <label>Number of users <input data-field="count" type="number" min="1" step="1"></label>
+      </div>
+      <div class="card-section">
+        <div class="section-header"><h3>Published streams</h3><button type="button" data-action="add-stream">+ Add stream</button></div>
+        <div class="streams"></div>
+      </div>
+      <div class="card-section">
+        <h3>Subscriptions</h3>
+        <div class="subscriptions"></div>
+      </div>
+      <div class="group-summary"></div>
+    </section>
+  </template>
+
+  <template id="stream-template">
+    <div class="stream">
+      <div class="stream-fields">
+        <label>Stream type
+          <select data-field="kind">
+            <option value="camera">Camera</option>
+            <option value="screen">Screen share</option>
+            <option value="audio">Audio only</option>
+          </select>
+        </label>
+        <label class="size-label">Resolution <select data-field="size"></select></label>
+        <button type="button" data-action="remove-stream">Remove</button>
+      </div>
+      <div class="dimensions" hidden>
+        <label>Width <input type="number" min="1" step="1" data-field="width"></label>
+        <label>Height <input type="number" min="1" step="1" data-field="height"></label>
+      </div>
+      <div class="stream-usage">
+        <label class="publisher-count" hidden>Students publishing video <input data-field="cameraPublishers" type="number" min="0" step="1" placeholder="All users"></label>
+        <label class="stream-minutes">
+          <span class="minutes-label"></span>
+          <input type="number" min="0" step="any" placeholder="Full lecture" data-field="minutes">
+        </label>
+      </div>
+    </div>
+  </template>
+</body>
+</html>
